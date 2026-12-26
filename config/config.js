@@ -5,7 +5,7 @@ const CONFIG = {
     mode: "link",
 
     // Для режиму "link" (логін бота або адміна без @):
-    telegramUsername: "your_helpdesk_bot",
+    telegramUsername: "BITPHelpbot",
 
     // Для режиму "api":
     botToken: "ВСТАВТЕ_ТОКЕН_БОТА",
