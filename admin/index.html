@@ -8,109 +8,121 @@
 </head>
 <body>
 
-<div class="container">
+<div class="container" id="loginBox">
+    <h1>Вхід в адмін-панель</h1>
+    <div class="subtitle">Введіть пароль адміністратора</div>
+    <form id="loginForm">
+        <input type="password" id="passInput" placeholder="Пароль" required>
+        <button type="submit" class="submit-btn">Увійти</button>
+    </form>
+    <div id="loginError" class="status-box status-error">❌ Невірний пароль</div>
+</div>
+
+<div class="container" id="adminPanel" style="display: none;">
     <h1>Панель адміністратора</h1>
     <div class="subtitle"><a href="../index.html">← Повернутися до форми заявки</a></div>
 
-    <div id="authBlock" class="card">
-        <label style="margin-top: 0;">Введіть пароль адміністратора:</label>
-        <input type="password" id="adminPassInput" placeholder="Пароль...">
-        <button type="button" class="submit-btn" id="loginBtn" style="margin-top: 15px;">🔓 Увійти</button>
-        <div id="authError" class="status-box status-error">❌ Невірний пароль</div>
+    <div class="card" id="configInfo">Завантаження конфігурації...</div>
+
+    <div class="card">
+        <h3>Тест зв'язку з Telegram</h3>
+        <button type="button" class="submit-btn" id="testBtn" style="margin-top: 10px;">
+            🔔 Відправити тестову заявку
+        </button>
+        <div id="testStatus" class="status-box"></div>
     </div>
 
-    <div id="adminContent" style="display: none;">
-        <div class="card" id="configInfo">Завантаження конфігурації...</div>
-
-        <div class="card">
-            <h3>Тест зв'язку з Telegram</h3>
-            <button type="button" class="submit-btn" id="testBtn" style="margin-top: 10px;">
-                🔔 Відправити тестову заявку
-            </button>
-            <div id="testStatus" class="status-box"></div>
-        </div>
-
-        <div class="card">
-            <h3>QR-код на форму заявки (для принтерів та поверхів)</h3>
-            <p>Роздрукуйте цей QR-код та наклейте на БФП, щоб співробітники могли швидко відкрити форму з телефону:</p>
-            <div style="text-align: center; margin-top: 15px;">
-                <img id="qrImg" alt="QR-код форми" style="border: 8px solid #fff; border-radius: 8px;">
-            </div>
+    <div class="card">
+        <h3>QR-код на форму заявки (для принтерів та поверхів)</h3>
+        <p>Роздрукуйте цей QR-код та наклейте на БФП, щоб співробітники могли швидко відкрити форму з телефону:</p>
+        <div style="text-align: center; margin-top: 15px;">
+            <img id="qrImg" alt="QR-код форми" style="border: 8px solid #fff; border-radius: 8px;">
         </div>
     </div>
+
+    <div class="footer-version" id="adminVersion"></div>
 </div>
 
 <script src="../config/config.js"></script>
 <script>
-    const authBlock = document.getElementById("authBlock");
-    const adminContent = document.getElementById("adminContent");
-    const authError = document.getElementById("authError");
+    const loginBox = document.getElementById("loginBox");
+    const adminPanel = document.getElementById("adminPanel");
 
-    function unlockAdmin() {
-        authBlock.style.display = "none";
-        adminContent.style.display = "block";
-        sessionStorage.setItem("hd_admin_auth", "1");
+    function showPanel() {
+        loginBox.style.display = "none";
+        adminPanel.style.display = "block";
+        initAdmin();
     }
 
     if (sessionStorage.getItem("hd_admin_auth") === "1") {
-        unlockAdmin();
+        showPanel();
     }
 
-    document.getElementById("loginBtn").addEventListener("click", () => {
-        const pass = document.getElementById("adminPassInput").value;
-        if (pass === CONFIG.adminPassword) {
-            unlockAdmin();
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = document.getElementById("passInput").value;
+        if (val === CONFIG.adminPassword) {
+            sessionStorage.setItem("hd_admin_auth", "1");
+            showPanel();
         } else {
-            authError.style.display = "block";
+            document.getElementById("loginError").style.display = "block";
         }
     });
 
-    document.getElementById("adminPassInput").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") document.getElementById("loginBtn").click();
-    });
+    function initAdmin() {
+        document.getElementById("adminVersion").textContent = `Версія ${CONFIG.version} (Build ${CONFIG.build})`;
+        const infoBox = document.getElementById("configInfo");
+        infoBox.innerHTML = `
+            <b>Збірка:</b> ${CONFIG.version} (${CONFIG.build})<br>
+            <b>Режим роботи:</b> ${CONFIG.mode === "proxy" ? "Проксі Cloudflare / Сервер (proxy)" : "Перехід у бота (link)"}<br>
+            <b>Адреса шлюзу:</b> ${CONFIG.proxyUrl}<br>
+            <b>Резервний бот:</b> @${CONFIG.telegramUsername}<br>
+            <b>Поточний домен (Origin):</b> <code>${window.location.origin}</code><br>
+            <b>Поверхи:</b> ${CONFIG.floors.join(", ")}
+        `;
 
-    // Відображення поточних налаштувань
-    const infoBox = document.getElementById("configInfo");
-    infoBox.innerHTML = `
-        <b>Поточний режим:</b> ${CONFIG.mode === "link" ? "Перехід у Telegram (link)" : "Пряма відправка через API (api)"}<br>
-        <b>Бот:</b> @${CONFIG.telegramUsername}<br>
-        <b>Поверхи:</b> ${CONFIG.floors.join(", ")}
-    `;
+        const mainPageUrl = window.location.href.replace(/\/admin\/.*$/, "/index.html");
+        document.getElementById("qrImg").src =
+            `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(mainPageUrl)}`;
 
-    // Генерація QR-коду на головну сторінку
-    const mainPageUrl = window.location.href.replace(/\/admin\/.*$/, "/index.html");
-    document.getElementById("qrImg").src =
-        `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(mainPageUrl)}`;
+        document.getElementById("testBtn").addEventListener("click", async () => {
+            const status = document.getElementById("testStatus");
+            const testPayload = {
+                floor: "Тест",
+                roomUser: "Адмін-панель",
+                phone: "—",
+                problem: "🔔 Перевірка зв'язку",
+                description: `Тестове повідомлення з домену ${window.location.origin} (${CONFIG.version})`,
+                os: "Admin Web"
+            };
 
-    // Кнопка тесту
-    document.getElementById("testBtn").addEventListener("click", async () => {
-        const status = document.getElementById("testStatus");
-        const testMsg = "🛠 Тестове повідомлення з адмін-панелі ІТ-відділу";
-
-        if (CONFIG.mode === "link") {
-            window.open(`https://t.me/${CONFIG.telegramUsername}?text=${encodeURIComponent(testMsg)}`, "_blank");
-            return;
-        }
-
-        try {
-            const res = await fetch(`https://api.telegram.org/bot${CONFIG.botToken}/sendMessage`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ chat_id: CONFIG.adminGroupId, text: testMsg })
-            });
-            status.style.display = "block";
-            if (res.ok) {
-                status.className = "status-box status-success";
-                status.textContent = "✅ Тест пройдено! Повідомлення доставлено до групи адмінів.";
-            } else {
-                throw new Error();
+            if (CONFIG.mode === "link") {
+                const msg = `🔔 Тестове повідомлення (${CONFIG.version}) від @${CONFIG.telegramUsername}`;
+                window.open(`https://t.me/${CONFIG.telegramUsername}?text=${encodeURIComponent(msg)}`, "_blank");
+                return;
             }
-        } catch {
-            status.style.display = "block";
-            status.className = "status-box status-error";
-            status.textContent = "❌ Помилка! Перевірте botToken та adminGroupId у config/config.js";
-        }
-    });
+
+            try {
+                const res = await fetch(CONFIG.proxyUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(testPayload)
+                });
+                status.style.display = "block";
+                if (res.ok) {
+                    status.className = "status-box status-success";
+                    status.textContent = "✅ Тест пройдено! Повідомлення доставлено до групи адмінів.";
+                } else {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || "Помилка доступу або налаштувань Worker");
+                }
+            } catch (err) {
+                status.style.display = "block";
+                status.className = "status-box status-error";
+                status.textContent = `❌ Помилка: ${err.message}. Перевірте, чи додано ${window.location.origin} у ALLOWED_ORIGINS!`;
+            }
+        });
+    }
 </script>
 </body>
 </html>

@@ -1,6 +1,11 @@
 let selectedFloor = localStorage.getItem("hd_floor") || "Не вказано";
 let selectedProblem = "Загальне питання";
 
+const versionEl = document.getElementById("versionLabel");
+if (versionEl && typeof CONFIG !== "undefined") {
+    versionEl.textContent = `Версія ${CONFIG.version} (Build ${CONFIG.build})`;
+}
+
 function renderButtons(containerId, items, initialValue, onSelect) {
     const container = document.getElementById(containerId);
     items.forEach(item => {
@@ -14,12 +19,16 @@ function renderButtons(containerId, items, initialValue, onSelect) {
             container.querySelectorAll(".btn-choice").forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
             onSelect(item);
+
+            if (item.includes("Інша причина")) {
+                const descField = document.getElementById("description");
+                if (descField) descField.focus();
+            }
         });
         container.appendChild(btn);
     });
 }
 
-// Ініціалізація кнопок із config.js
 renderButtons("floorGrid", CONFIG.floors, selectedFloor, val => {
     selectedFloor = val;
     localStorage.setItem("hd_floor", val);
@@ -27,12 +36,8 @@ renderButtons("floorGrid", CONFIG.floors, selectedFloor, val => {
 
 renderButtons("problemGrid", CONFIG.problems, null, val => {
     selectedProblem = val;
-    if (val.includes("Інша причина")) {
-        document.getElementById("description").focus();
-    }
 });
 
-// Підстановка раніше введених кабінету та телефону
 const roomInput = document.getElementById("roomUser");
 const phoneInput = document.getElementById("phone");
 if (localStorage.getItem("hd_room")) roomInput.value = localStorage.getItem("hd_room");
@@ -58,42 +63,27 @@ form.addEventListener("submit", async (e) => {
     const phone = phoneInput.value.trim();
     const description = document.getElementById("description").value.trim();
 
-    // Запам'ятовуємо дані користувача на цьому ПК
     localStorage.setItem("hd_room", roomUser);
     localStorage.setItem("hd_phone", phone);
 
-    const messageText =
-        `🖥 Заявка до ІТ-відділу\n` +
-        `🏢 Поверх: ${selectedFloor}\n` +
-        `🚪 Кабінет / Співробітник: ${roomUser}\n` +
-        `📞 Телефон для зв'язку: ${phone}\n` +
-        `⚠️ Проблема: ${selectedProblem}\n` +
-        `📝 Пояснення: ${description || "—"}\n` +
-        `💻 Система: ${detectOS()}`;
+    const payload = {
+        floor: selectedFloor,
+        roomUser: roomUser,
+        phone: phone,
+        problem: selectedProblem,
+        description: description,
+        os: detectOS()
+    };
 
-    if (CONFIG.mode === "link") {
-        const encodedText = encodeURIComponent(messageText);
-        const tgUrl = `https://t.me/${CONFIG.telegramUsername}?text=${encodedText}`;
-        window.open(tgUrl, "_blank");
-
-        statusBox.className = "status-box status-success";
-        statusBox.textContent = "✅ Відкрилося вікно Telegram із готовим текстом. Натисніть там кнопку «Надіслати»!";
-        statusBox.style.display = "block";
-        return;
-    }
-
-    if (CONFIG.mode === "api") {
+    if (CONFIG.mode === "proxy") {
         submitBtn.disabled = true;
         submitBtn.textContent = "Відправка...";
 
         try {
-            const response = await fetch(`https://api.telegram.org/bot${CONFIG.botToken}/sendMessage`, {
+            const response = await fetch(CONFIG.proxyUrl, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    chat_id: CONFIG.adminGroupId,
-                    text: messageText
-                })
+                body: JSON.stringify(payload)
             });
 
             if (response.ok) {
@@ -103,15 +93,42 @@ form.addEventListener("submit", async (e) => {
                 document.querySelectorAll("#problemGrid .btn-choice").forEach(b => b.classList.remove("active"));
                 selectedProblem = "Загальне питання";
             } else {
-                throw new Error("Помилка Telegram API");
+                const errData = await response.json().catch(() => ({}));
+                throw new Error(errData.error || "Помилка сервера");
             }
         } catch (err) {
             statusBox.className = "status-box status-error";
-            statusBox.textContent = "❌ Не вдалося відправити заявку. Перевірте інтернет або зателефонуйте до ІТ-відділу.";
+            statusBox.textContent = "❌ Не вдалося відправити заявку. Перевірте домен у налаштуваннях Worker або інтернет.";
         } finally {
             statusBox.style.display = "block";
             submitBtn.disabled = false;
             submitBtn.textContent = "✈️ Відправити заявку в Telegram";
         }
+        return;
+    }
+
+    if (CONFIG.mode === "link") {
+        const messageText =
+            `🖥 Заявка до ІТ-відділу
+` +
+            `🏢 Поверх: ${payload.floor}
+` +
+            `🚪 Кабінет / Співробітник: ${payload.roomUser}
+` +
+            `📞 Телефон для зв'язку: ${payload.phone}
+` +
+            `⚠️ Проблема: ${payload.problem}
+` +
+            `📝 Пояснення: ${payload.description || "—"}
+` +
+            `💻 Система: ${payload.os}`;
+
+        const encodedText = encodeURIComponent(messageText);
+        const tgUrl = `https://t.me/${CONFIG.telegramUsername}?text=${encodedText}`;
+        window.open(tgUrl, "_blank");
+
+        statusBox.className = "status-box status-success";
+        statusBox.textContent = "✅ Відкрилося вікно Telegram із готовим текстом. Натисніть там кнопку «Надіслати»!";
+        statusBox.style.display = "block";
     }
 });

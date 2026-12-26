@@ -108,3 +108,9 @@ input[type="text"], input[type="tel"], input[type="password"], textarea {
     border-radius: 8px;
     margin-bottom: 18px;
 }
+.footer-version {
+    text-align: center;
+    color: #718096;
+    font-size: 13px;
+    margin-top: 25px;
+}
