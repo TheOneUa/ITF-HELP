@@ -1,265 +1,42 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Помощь ИТ-отдела</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f0f4f8;
-            margin: 0;
-            padding: 20px;
-            color: #1a202c;
-        }
-        .container {
-            max-width: 750px;
-            margin: 0 auto;
-            background: #fff;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        h1 {
-            font-size: 28px;
-            text-align: center;
-            margin-bottom: 10px;
-            color: #2b6cb0;
-        }
-        .subtitle {
-            text-align: center;
-            color: #4a5568;
-            font-size: 16px;
-            margin-bottom: 20px;
-        }
-        label {
-            display: block;
-            font-size: 20px;
-            font-weight: bold;
-            margin: 22px 0 10px;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-            gap: 12px;
-        }
-        .btn-choice {
-            padding: 18px 10px;
-            font-size: 18px;
-            border: 2px solid #cbd5e0;
-            border-radius: 8px;
-            background: #fff;
-            cursor: pointer;
-            font-weight: bold;
-            transition: 0.15s;
-        }
-        .btn-choice:hover {
-            border-color: #2b6cb0;
-        }
-        .btn-choice.active {
-            background: #2b6cb0;
-            color: #fff;
-            border-color: #2b6cb0;
-        }
-        input[type="text"], input[type="tel"], textarea {
-            width: 100%;
-            padding: 15px;
-            font-size: 18px;
-            border: 2px solid #cbd5e0;
-            border-radius: 8px;
-            box-sizing: border-box;
-        }
-        .submit-btn {
-            width: 100%;
-            padding: 22px;
-            font-size: 21px;
-            font-weight: bold;
-            background: #2b6cb0;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            margin-top: 25px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-        .submit-btn:hover {
-            background: #2c5282;
-        }
-        .submit-btn:disabled {
-            background: #a0aec0;
-            cursor: not-allowed;
-        }
-        .status-box {
-            display: none;
-            padding: 20px;
-            border-radius: 8px;
-            font-size: 19px;
-            text-align: center;
-            font-weight: bold;
-            margin-top: 20px;
-        }
-        .status-success {
-            background: #c6f6d5;
-            color: #22543d;
-        }
-        .status-error {
-            background: #fed7d7;
-            color: #742a2a;
-        }
-    </style>
+    <title>Допомога ІТ-відділу</title>
+    <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 
 <div class="container">
-    <h1>Помощь ИТ-отдела</h1>
-    <div class="subtitle">Выберите этаж, укажите кабинет и нажмите кнопку отправки</div>
+    <h1>Допомога ІТ-відділу</h1>
+    <div class="subtitle">Оберіть поверх, вкажіть кабінет та натисніть кнопку відправки</div>
 
     <form id="ticketForm">
-        <label>1. Выберите этаж:</label>
-        <div class="grid" id="floorGrid">
-            <button type="button" class="btn-choice" data-val="1 этаж">1 этаж</button>
-            <button type="button" class="btn-choice" data-val="2 этаж">2 этаж</button>
-            <button type="button" class="btn-choice" data-val="3 этаж">3 этаж</button>
-            <button type="button" class="btn-choice" data-val="4 этаж">4 этаж</button>
-            <button type="button" class="btn-choice" data-val="5 этаж">5 этаж</button>
-        </div>
+        <label>1. Оберіть поверх:</label>
+        <div class="grid" id="floorGrid"></div>
 
-        <label>2. Номер кабинета и ваше имя:</label>
-        <input type="text" id="roomUser" placeholder="Например: Каб. 304, Елена Ивановна" required>
+        <label>2. Номер кабінету та ваше ім'я:</label>
+        <input type="text" id="roomUser" placeholder="Наприклад: Каб. 304, Олена Іванівна" required>
 
-        <label>3. Как с вами связаться (телефон):</label>
-        <input type="tel" id="phone" placeholder="Внутренний номер или мобильный (например: 124 или 050...)" required>
+        <label>3. Як з вами зв'язатися (телефон):</label>
+        <input type="tel" id="phone" placeholder="Внутрішній номер або мобільний (наприклад: 124 або 067...)" required>
 
-        <label>4. Что случилось?</label>
-        <div class="grid" id="problemGrid">
-            <button type="button" class="btn-choice" data-val="🖨 Не печатает принтер">🖨 Принтер</button>
-            <button type="button" class="btn-choice" data-val="🌐 Нет интернета / сети">🌐 Интернет</button>
-            <button type="button" class="btn-choice" data-val="💻 Не работает программа">💻 Программа</button>
-            <button type="button" class="btn-choice" data-val="🆘 Подойдите к ПК">🆘 Подойдите</button>
-        </div>
+        <label>4. Що трапилося?</label>
+        <div class="grid" id="problemGrid"></div>
 
-        <label>5. Краткое пояснение (необязательно):</label>
-        <textarea id="description" rows="2" placeholder="Опишите проблему своими словами, если нужно..."></textarea>
+        <label>5. Коротке пояснення (необов'язково):</label>
+        <textarea id="description" rows="2" placeholder="Опишіть проблему своїми словами, якщо потрібно..."></textarea>
 
         <button type="submit" class="submit-btn" id="submitBtn">
-            ✈️ Отправить заявку в Telegram
+            ✈️ Відправити заявку в Telegram
         </button>
     </form>
 
     <div id="statusBox" class="status-box"></div>
 </div>
 
-<script>
-    // ================= НАСТРОЙКИ =================
-    // Режим работы:
-    // "link" — безопасный для GitHub: открывает Telegram у пользователя с готовым текстом (токен не нужен).
-    // "api"  — прямая отправка в группу админов без открытия Telegram (токен виден в коде страницы!).
-    const MODE = "link";
-
-    // Для режима "link" (укажите username вашего бота или админа без @):
-    const TELEGRAM_USERNAME = "your_helpdesk_bot";
-
-    // Для режима "api" (используйте только в приватном репозитории или для теста):
-    const BOT_TOKEN = "ВСТАВЬТЕ_ТОКЕН_БОТА";
-    const ADMIN_GROUP_ID = "-1001234567890";
-    // =============================================
-
-    let selectedFloor = "Не указан";
-    let selectedProblem = "Общий вопрос";
-
-    function setupChoiceGrid(gridId, callback) {
-        const buttons = document.querySelectorAll(`#${gridId} .btn-choice`);
-        buttons.forEach(btn => {
-            btn.addEventListener("click", () => {
-                buttons.forEach(b => b.classList.remove("active"));
-                btn.classList.add("active");
-                callback(btn.dataset.val);
-            });
-        });
-    }
-
-    setupChoiceGrid("floorGrid", val => selectedFloor = val);
-    setupChoiceGrid("problemGrid", val => selectedProblem = val);
-
-    function detectOS() {
-        const ua = navigator.userAgent;
-        if (ua.includes("Windows NT 10.0")) return "Windows 10/11";
-        if (ua.includes("Windows NT 6.1")) return "Windows 7";
-        if (ua.includes("Windows")) return "Windows";
-        if (ua.includes("Linux")) return "Linux";
-        return "Неизвестная ОС";
-    }
-
-    const form = document.getElementById("ticketForm");
-    const statusBox = document.getElementById("statusBox");
-    const submitBtn = document.getElementById("submitBtn");
-
-    form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-
-        const roomUser = document.getElementById("roomUser").value.trim();
-        const phone = document.getElementById("phone").value.trim();
-        const description = document.getElementById("description").value.trim();
-        const osInfo = detectOS();
-
-        const messageText =
-            `🖥 Заявка в ИТ-отдел\n` +
-            `🏢 Этаж: ${selectedFloor}\n` +
-            `🚪 Кабинет / Сотрудник: ${roomUser}\n` +
-            `📞 Телефон для связи: ${phone}\n` +
-            `⚠️ Проблема: ${selectedProblem}\n` +
-            `📝 Пояснение: ${description || "—"}\n` +
-            `💻 Система: ${osInfo}`;
-
-        if (MODE === "link") {
-            const encodedText = encodeURIComponent(messageText);
-            const tgUrl = `https://t.me{TELEGRAM_USERNAME}?text=${encodedText}`;
-            window.open(tgUrl, "_blank");
-
-            statusBox.className = "status-box status-success";
-            statusBox.textContent = "✅ Открылось окно Telegram с готовым текстом. Нажмите там кнопку «Отправить»!";
-            statusBox.style.display = "block";
-            return;
-        }
-
-        if (MODE === "api") {
-            submitBtn.disabled = true;
-            submitBtn.textContent = "Отправка...";
-
-            try {
-                const response = await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        chat_id: ADMIN_GROUP_ID,
-                        text: messageText
-                    })
-                });
-
-                if (response.ok) {
-                    statusBox.className = "status-box status-success";
-                    statusBox.textContent = "✅ Заявка принята! Специалист уже получил уведомление и скоро подойдет.";
-                    form.reset();
-                    document.querySelectorAll(".btn-choice").forEach(b => b.classList.remove("active"));
-                    selectedFloor = "Не указан";
-                    selectedProblem = "Общий вопрос";
-                } else {
-                    throw new Error("Ошибка Telegram API");
-                }
-            } catch (err) {
-                statusBox.className = "status-box status-error";
-                statusBox.textContent = "❌ Не удалось отправить заявку. Проверьте интернет или позвоните в ИТ-отдел.";
-            } finally {
-                statusBox.style.display = "block";
-                submitBtn.disabled = false;
-                submitBtn.textContent = "✈️ Отправить заявку в Telegram";
-            }
-        }
-    });
-</script>
-
+<script src="config/config.js"></script>
+<script src="assets/app.js"></script>
 </body>
 </html>
